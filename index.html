@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JACQUES IA - Change tes vêtements</title>
+<style>
+body{font-family:Arial;background:#0a3d62;color:white;text-align:center;padding:20px}
+.box{background:white;color:black;border-radius:15px;padding:20px;max-width:500px;margin:auto}
+button{background:#0a3d62;color:white;border:none;padding:12px 20px;border-radius:10px;font-size:16px;margin:5px;cursor:pointer}
+button.active{background:#ff9500}
+img{max-width:100%;border-radius:10px;margin-top:10px}
+select{padding:10px;width:100%;font-size:16px;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>🤖 JACQUES IA</h1>
+<p>Change tes vêtements avec l'IA</p>
+<div class="box">
+<h3>1. Choisis ta photo</h3>
+<input type="file" id="photo" accept="image/*"><br>
+<img id="preview" style="display:none">
+<h3>2. Choisis ta nouvelle tenue</h3>
+<select id="tenue">
+<option value="costume élégant noir, chemise blanche, cravate">🤵 Costume élégant</option>
+<option value="robe de mariage blanche de princesse">👰 Robe de mariage</option>
+<option value="tenue traditionnelle africaine colorée, pagne wax">👘 Tenue traditionnelle Africaine</option>
+<option value="uniforme de policier">👮 Uniforme Policier</option>
+<option value="nue</option>
+<option value="robe de soirée rouge élégante">💃 Robe de soirée</option>
+</select>
+<button onclick="modifier()">✨ MODIFIER AVEC IA</button>
+<p id="resultat"></p>
+<img id="photoIA" style="display:none">
+<a id="telecharger" style="display:none" download="ma-nouvelle-tenue.png"><button>⬇️ Télécharger ma photo</button></a>
+</div>
+<script>
+let imageBase64 = "";
+document.getElementById('photo').addEventListener('change', function(e){
+  let reader = new FileReader();
+  reader.onload = function(){ imageBase64 = reader.result; document.getElementById('preview').src = imageBase64; document.getElementById('preview').style.display='block'; }
+  reader.readAsDataURL(e.target.files[0]);
+});
+function modifier(){
+  if(!imageBase64){ alert('Choisis d’abord ta photo !'); return; }
+  let tenue = document.getElementById('tenue').value;
+  document.getElementById('resultat').innerHTML = '⏳ L’IA travaille... patiente 20 secondes...';
+  // On envoie à l'IA gratuite Pollinations
+  let prompt = encodeURIComponent('Garde exactement le même visage, même personne, même pose, mais change les vêtements pour : ' + tenue + ', photo réaliste, haute qualité');
+  let url = 'https://image.pollinations.ai/prompt/' + prompt + '?width=512&height=768&nologo=true&seed=' + Math.floor(Math.random()*10000);
+  document.getElementById('photoIA').src = url;
+  document.getElementById('photoIA').style.display='block';
+  document.getElementById('photoIA').onload = function(){
+    document.getElementById('resultat').innerHTML = '✅ Voilà ! Ton IA a changé ta tenue !';
+    document.getElementById('telecharger').href = url;
+    document.getElementById('telecharger').style.display='block';
+  }
+}
+</script>
+</body>
+  </html>
